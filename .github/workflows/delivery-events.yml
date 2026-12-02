@@ -1,0 +1,32 @@
+name: Delivery events
+
+on:
+  pull_request:
+    branches: [main, dev]
+    types:
+      [
+        opened,
+        reopened,
+        synchronize,
+        ready_for_review,
+        converted_to_draft,
+        auto_merge_enabled,
+        auto_merge_disabled,
+        edited,
+        labeled,
+        unlabeled,
+        closed,
+      ]
+  pull_request_review_comment:
+    types: [created, edited, deleted]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+
+permissions: {}
+
+# The control workflow runs from main after this signal. This job executes no PR code.
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: "true"

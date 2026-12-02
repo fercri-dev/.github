@@ -1,0 +1,41 @@
+name: Delivery control
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [CI, PR title, Delivery events]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      merge_pr:
+        type: string
+        description: Approved PR number for an explicit agent merge
+      expected_head:
+        type: string
+        description: Full reviewed head SHA
+  schedule:
+    - cron: '12,27,42,57 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: delivery-control-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: delivery-control
+    timeout-minutes: 30
+    steps:
+      - uses: fercri-dev/.github/delivery@9c631075cf5be9c2ecc9d972a95dd9eb12bdbdbd
+        with:
+          client-id: ${{ vars.DELIVERY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DELIVERY_APP_PRIVATE_KEY }}
+        env:
+          DELIVERY_AI_REVIEWERS: ${{ vars.DELIVERY_AI_REVIEWERS }}
+          DELIVERY_HUMAN_REVIEWERS: ${{ vars.DELIVERY_HUMAN_REVIEWERS }}
+          DELIVERY_BASE_SHA: ${{ vars.DELIVERY_BASE_SHA }}
+          DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
+          DOKPLOY_READ_KEY: ${{ secrets.DOKPLOY_READ_KEY }}
+          EXPLICIT_PR: ${{ inputs.merge_pr }}
+          EXPECTED_HEAD: ${{ inputs.expected_head }}
