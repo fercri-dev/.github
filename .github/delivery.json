@@ -1,0 +1,7 @@
+{
+  "profile": "versioned",
+  "checks": {
+    "policy": "CI",
+    "conventional-commits": "PR title"
+  }
+}
