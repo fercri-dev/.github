@@ -1,0 +1,7 @@
+name: Validate Compose deployment
+description: Check every Compose manifest against the Compose schema without starting services.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/validate.py"

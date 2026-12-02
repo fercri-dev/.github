@@ -1,0 +1,31 @@
+name: Apply repository delivery policy
+description: Reconcile protected branches, reviews, releases and individual backports from trusted main.
+inputs:
+  client-id:
+    required: true
+    description: Delivery GitHub App client ID
+  private-key:
+    required: true
+    description: Delivery GitHub App private key
+runs:
+  using: composite
+  steps:
+    - id: identity
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: refs/heads/main
+        fetch-depth: 0
+        token: ${{ steps.identity.outputs.token }}
+    - name: Reconcile the current branches and PRs
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.identity.outputs.token }}
+        DELIVERY_BOT: ${{ steps.identity.outputs.app-slug }}[bot]
+      run: |
+        git config user.name "$DELIVERY_BOT"
+        git config user.email "$DELIVERY_BOT@users.noreply.github.com"
+        python3 "$GITHUB_ACTION_PATH/control.py"
